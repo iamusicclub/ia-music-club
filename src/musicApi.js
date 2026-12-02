@@ -27,7 +27,8 @@ async function json(url) {
 }
 
 function score(artist, album, candidateArtist, candidateTitle) {
-  const a = normalize(artist), b = normalize(candidateArtist);
+  const artistKey = v => normalize(String(v || "").trim().replace(/^the\s+/i, ""));
+  const a = artistKey(artist), b = artistKey(candidateArtist);
   const t = normalize(album), u = normalize(candidateTitle);
   if (!a || !t || !b || !u) return 0;
   const exact = t === u;
