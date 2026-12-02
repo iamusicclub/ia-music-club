@@ -1,3 +1,5 @@
+import { ClubHome, ClubWrapped } from "./ClubHome";
+import "./club.css";
 import { useEffect, useMemo, useState } from "react";
 import { auth, db } from "./firebase";
 import {
@@ -87,8 +89,8 @@ export default function App() {
       }
     };
 
-    loadTodaySchedule();
-  }, [todayKey]);
+    if (user) loadTodaySchedule();
+  }, [todayKey, user]);
 
   const login = async () => {
     const email = prompt("Enter your email");
@@ -114,7 +116,7 @@ export default function App() {
   const todaysNominatorName = displayName(todaysSchedule?.userEmail);
 
   return (
-    <div className="container">
+    <div className="container club-shell">
       <div className="topbar">
         <div className="brand">
           <h1>IA Music Club</h1>
@@ -123,27 +125,9 @@ export default function App() {
           </div>
         </div>
 
-        <div style={{ marginTop: 10 }}>
-          <select
-            value={activeTab}
-            onChange={(e) => setActiveTab(e.target.value)}
-            style={{
-              padding: "10px",
-              borderRadius: 8,
-              border: "1px solid #e5e7eb",
-              fontSize: 14,
-              width: "100%",
-              maxWidth: 260,
-            }}
-          >
-            <option value="home">Home</option>
-            <option value="schedule">Schedule</option>
-            <option value="onthisday">On This Day</option>
-            <option value="recommends">New Music Recommends</option>
-            <option value="tastemap">Taste Map</option>
-            <option value="halloffame">Hall of Fame</option>
-          </select>
-        </div>
+        <nav className="club-nav" aria-label="Main navigation">
+          {[["home","Today"],["library","Library"],["schedule","Schedule"],["onthisday","On This Day"],["recommends","New Music"],["tastemap","Taste Map"],["halloffame","Hall of Fame"],["wrapped","2026 Wrapped"]].map(([id,label])=><button key={id} aria-current={activeTab===id?"page":undefined} onClick={()=>setActiveTab(id)}>{label}</button>)}
+        </nav>
 
         <div className="authRow" style={{ marginTop: 10 }}>
           {user ? (
@@ -170,7 +154,7 @@ export default function App() {
         </div>
       ) : (
         <>
-          <div className="card">
+          {activeTab !== "home" && activeTab !== "wrapped" && <div className="card">
             <h2 style={{ margin: 0 }}>🎤 Today’s Nominator</h2>
             <p style={{ margin: "8px 0 0 0" }}>
               {todaysSchedule ? (
@@ -196,16 +180,15 @@ export default function App() {
                 <strong>No nominator scheduled for today</strong>
               )}
             </p>
-          </div>
+          </div>}
 
 
           {activeTab === "home" ? (
-            <>
-              <div style={{ marginTop: 14 }}>
-                <NominateAlbum />
-              </div>
-              <AlbumListNew />
-            </>
+            <ClubHome user={user} todayKey={todayKey} schedule={todaysSchedule} onNavigate={setActiveTab}><NominateAlbum /></ClubHome>
+          ) : activeTab === "library" ? (
+            <AlbumListNew />
+          ) : activeTab === "wrapped" ? (
+            <ClubWrapped user={user} />
           ) : activeTab === "schedule" ? (
             <ScheduleViewer />
           ) : activeTab === "onthisday" ? (
