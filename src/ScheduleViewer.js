@@ -69,8 +69,8 @@ export default function ScheduleViewer() {
       style={{
         marginTop: "2rem",
         padding: "1rem",
-        borderTop: "1px solid #ccc",
-        backgroundColor: "#f9f9f9",
+        borderTop: "1px solid var(--border)",
+        backgroundColor: "var(--club-panel)",
         borderRadius: "8px",
       }}
     >
@@ -79,7 +79,7 @@ export default function ScheduleViewer() {
       {loading ? (
         <p>Loading…</p>
       ) : errorMsg ? (
-        <div style={{ color: "#b00020" }}>
+        <div style={{ color: "#ffb4b4" }}>
           <p style={{ margin: 0, fontWeight: "bold" }}>Schedule failed to load.</p>
           <p style={{ margin: "0.25rem 0 0 0" }}>{errorMsg}</p>
           <p style={{ margin: "0.5rem 0 0 0", fontSize: "0.9em" }}>
@@ -90,7 +90,7 @@ export default function ScheduleViewer() {
       ) : schedule.length === 0 ? (
         <div>
           <p style={{ margin: 0 }}>No upcoming nominations found.</p>
-          <p style={{ margin: "0.5rem 0 0 0", fontSize: "0.9em", color: "#555" }}>
+          <p style={{ margin: "0.5rem 0 0 0", fontSize: "0.9em", color: "var(--club-muted)" }}>
             Checks:
             <br />• Confirm Firestore has <code>nominationsSchedule</code> docs dated today or later.
             <br />• If you just generated the schedule, this page should update automatically now.
@@ -108,22 +108,22 @@ export default function ScheduleViewer() {
                 key={item.date}
                 style={{
                   marginBottom: "1rem",
-                  backgroundColor: isNewMusicFriday ? "#eef7ff" : "#fff",
+                  backgroundColor: isNewMusicFriday ? "var(--club-accent)" : "var(--club-inset)",
                   padding: "0.75rem",
                   borderRadius: "8px",
-                  border: "1px solid #ddd",
+                  border: "1px solid var(--border)",
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <strong>{item.date}</strong>
-                  <span style={{ color: "#666", fontSize: "0.9em" }}>
+                  <span style={{ color: "var(--club-muted)", fontSize: "0.9em" }}>
                     {isNewMusicFriday ? "Friday" : ""}
                   </span>
                 </div>
 
                 {isNewMusicFriday ? (
                   <>
-                    <div style={{ marginTop: "0.4rem", fontWeight: "bold", color: "#0077cc" }}>
+                    <div style={{ marginTop: "0.4rem", fontWeight: "bold", color: "#c9e5c9" }}>
                       New Music Friday 🎧
                     </div>
 
