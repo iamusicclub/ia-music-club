@@ -61,6 +61,7 @@ export function ClubWrapped({user}){
   const groups=new Map();selected.forEach(r=>{if(!groups.has(r.albumId))groups.set(r.albumId,[]);groups.get(r.albumId).push(r.score);});
   const top=yearAlbums.filter(a=>groups.has(a.id)).map(a=>({...a,avg:average(groups.get(a.id)),count:groups.get(a.id).length})).filter(a=>member!=="club"||a.count>=3).sort((a,b)=>b.avg-a.avg||b.count-a.count||String(a.title||"").localeCompare(String(b.title||"")));
   const nominated=yearAlbums.filter(a=>a.source!=="1001_albums"&&(member==="club"||person(a.nominatedBy)===(member==="me"?person(user.email):member)));
+  const lowest=[...top].sort((a,b)=>a.avg-b.avg||b.count-a.count||String(a.title||"").localeCompare(String(b.title||"")))[0];
   return <section className="club-wrapped"><div className="club-kicker">IA MUSIC CLUB PRESENTS · YEAR TO DATE</div><h2>2026<br/>Wrapped.</h2><label>Listening review <select value={member} onChange={e=>setMember(e.target.value)}><option value="me">My year</option><option value="club">Whole club</option>{["Scott","Matt","Dave","John"].map(n=><option key={n}>{n}</option>)}</select></label>
     <p>Albums nominated or generated in 2026, using ratings recorded to date. Archive scores are converted to /10.</p>
     <div className="club-stats"><div><b>{groups.size}</b>Albums rated</div><div><b>{fmt(average(selected.map(r=>r.score)))}</b>Average rating /10</div><div><b>{nominated.length}</b>Nominations</div><div><b>{selected.filter(r=>r.score===10).length}</b>Perfect scores</div></div>
@@ -68,5 +69,6 @@ export function ClubWrapped({user}){
     {!top.length&&<p>No qualifying ratings yet.</p>}
     {top[0]&&<div className="club-hero"><Cover album={top[0]}/><div><div className="club-kicker">TOP RECORD</div><h3>{top[0].title}</h3><p>{top[0].artist}</p><b>{fmt(top[0].avg)}/10</b></div></div>}
     <div className="club-grid">{top.slice(1,7).map(a=><div className="club-record" key={a.id}><Cover album={a}/><strong>{a.title}</strong><span>{a.artist}</span><span>{fmt(a.avg)}/10</span></div>)}</div>
+    {lowest&&<div className="club-spoon"><div className="club-kicker">THE WOODEN SPOON · LOWEST-RATED RECORD</div><div className="club-hero"><Cover album={lowest}/><div><h3>{lowest.title}</h3><p>{lowest.artist}</p><b>{fmt(lowest.avg)}/10</b>{member==="club"&&<p>{lowest.count} ratings</p>}</div></div></div>}
   </section>;
 }
