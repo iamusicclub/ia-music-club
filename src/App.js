@@ -21,6 +21,8 @@ import HallOfFame from "./HallOfFame";
 
 
 
+const CLUB_TABS = [["home","Today"],["library","Library"],["schedule","Schedule"],["onthisday","On This Day"],["recommends","New Music"],["tastemap","Taste Map"],["halloffame","Hall of Fame"],["wrapped","2026 Wrapped"]];
+
 const PARTICIPANTS = {
   "scottcee01@googlemail.com": "Scott",
   "scottcee01@gmail.com": "Scott",
@@ -125,11 +127,7 @@ export default function App() {
           </div>
         </div>
 
-        <nav className="club-nav" aria-label="Main navigation">
-          {[["home","Today"],["library","Library"],["schedule","Schedule"],["onthisday","On This Day"],["recommends","New Music"],["tastemap","Taste Map"],["halloffame","Hall of Fame"],["wrapped","2026 Wrapped"]].map(([id,label])=><button key={id} aria-current={activeTab===id?"page":undefined} onClick={()=>setActiveTab(id)}>{label}</button>)}
-        </nav>
-
-        <div className="authRow" style={{ marginTop: 10 }}>
+        <div className="authRow">
           {user ? (
             <>
               <span className="pill">👋 {signedInName}</span>
@@ -144,6 +142,18 @@ export default function App() {
           )}
         </div>
       </div>
+
+      {user && <nav className="club-navigation" aria-label="Main navigation">
+        <div className="club-nav">
+          {CLUB_TABS.map(([id,label]) => <button type="button" key={id} aria-current={activeTab===id?"page":undefined} onClick={()=>setActiveTab(id)}>{label}</button>)}
+        </div>
+        <div className="club-mobile-nav">
+          <label htmlFor="club-page">Navigate to</label>
+          <select id="club-page" value={activeTab} onChange={e=>setActiveTab(e.target.value)}>
+            {CLUB_TABS.map(([id,label])=><option key={id} value={id}>{label}</option>)}
+          </select>
+        </div>
+      </nav>}
 
       {!user ? (
         <div className="card">
