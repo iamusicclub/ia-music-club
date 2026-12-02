@@ -21,7 +21,7 @@ import HallOfFame from "./HallOfFame";
 
 
 
-const CLUB_TABS = [["home","Today"],["library","Library"],["schedule","Schedule"],["onthisday","On This Day"],["recommends","New Music"],["tastemap","Taste Map"],["halloffame","Hall of Fame"],["wrapped","2026 Wrapped"]];
+const CLUB_TABS = [["home","Today"],["library","Library"],["schedule","Schedule"],["onthisday","On This Day"],["recommends","New Music"],["tastemap","Analytics"],["halloffame","Hall of Fame"],["wrapped","2026 Wrapped"]];
 
 const PARTICIPANTS = {
   "scottcee01@googlemail.com": "Scott",

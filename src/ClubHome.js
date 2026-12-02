@@ -10,17 +10,17 @@ const key = v => { const d=date(v); return d && !isNaN(d) ? new Intl.DateTimeFor
 const average = a => a.length ? a.reduce((s,v)=>s+v,0)/a.length : null;
 const fmt = n => n == null ? "—" : n.toFixed(1);
 const spotify = a => "https://open.spotify.com/search/"+encodeURIComponent(a.artist+" "+a.title);
-function Cover({album}) {
+export function Cover({album}) {
   const [url,setUrl]=useState(album.coverUrl || "");
   useEffect(()=>{let live=true;setUrl(album.coverUrl || "");if(!album.coverUrl) fetchCoverUrl(album.artist,album.title).then(v=>{if(live)setUrl(v)});return()=>{live=false};},[album.coverUrl,album.artist,album.title]);
   return <div className="club-cover">{url ? <img src={url} alt={album.title+" cover"} onError={()=>setUrl("")}/> : <span>33⅓</span>}</div>;
 }
-function useClubData(){
+export function useClubData(){
   const [albums,setAlbums]=useState(null),[ratings,setRatings]=useState(null),[error,setError]=useState("");
   useEffect(()=>{const fail=e=>setError(e.message);const a=onSnapshot(collection(db,"albums"),s=>setAlbums(s.docs.map(d=>({...d.data(),id:d.id}))),fail);const r=onSnapshot(collection(db,"ratings"),s=>setRatings(s.docs.map(d=>({...d.data(),id:d.id}))),fail);return()=>{a();r()};},[]);
   return {albums,ratings,error};
 }
-function ratingRows(albums,ratings){
+export function ratingRows(albums,ratings){
   const map=new Map(albums.map(a=>[a.id,a]));
   return ratings.flatMap(r=>{const a=map.get(r.albumId);const raw=r.rating??r.score;const score=Number(raw)*(a?.source==="1001_albums"?2:1);const who=person(r.userEmail||r.user||r.userName||r.username||r.ratedBy);return a&&raw!=null&&raw!==""&&Number.isFinite(score)&&score>=0&&score<=10?[{...r,album:a,score,who}]:[];});
 }

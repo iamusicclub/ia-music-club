@@ -52,3 +52,17 @@ html,body,#root{background:#141615!important;color:#eeeae0!important}
 .club-shell .topbar .authRow{margin-left:0}
 .club-shell .club-navigation{padding:10px 14px}
 }
+
+.club-shell .albumExpandedGrid{align-items:start!important}
+.club-shell .albumHero{align-self:start!important;aspect-ratio:1;height:auto!important;min-height:0!important;background:var(--club-inset)!important;overflow:hidden}
+.club-shell .albumHero img{display:block;width:100%;height:100%;object-fit:contain}
+.analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:16px 0}
+.analytics-panel{background:#202e26;border:1px solid #465d4e;border-radius:8px;padding:16px;min-width:0}
+.analytics-panel h3{margin:0 0 12px}
+.analytics-bar{display:grid;grid-template-columns:80px 1fr 62px;align-items:center;gap:8px;margin:10px 0;font-size:13px}
+.analytics-bar-track{background:#141615;border-radius:4px;height:12px;overflow:hidden}
+.analytics-bar-fill{background:#8eb99a;height:100%;border-radius:4px}
+.analytics-award{display:grid;grid-template-columns:80px 1fr;gap:12px;align-items:start}
+.analytics-award .club-cover{width:80px}
+.release-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px;margin-top:20px}
+.release-grid a{overflow-wrap:anywhere}

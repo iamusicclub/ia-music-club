@@ -1,253 +1,39 @@
-import { useEffect, useState } from "react";
-import { db } from "./firebase";
-import { collection, onSnapshot } from "firebase/firestore";
-
-const PARTICIPANTS = {
-  Scott: ["Scott", "scottcee01@gmail.com", "scottcee01@googlemail.com"],
-  Matt: ["Matt", "mattdhodges@outlook.com"],
-  Dave: ["Dave", "davews1621@gmail.com"],
-  John: ["John", "jfield1968@gmail.com"],
-};
-
-const USERS = Object.keys(PARTICIPANTS);
-
-function normaliseIdentity(value) {
-  if (!value) return null;
-
-  const clean = String(value).trim().toLowerCase();
-
-  for (const [name, aliases] of Object.entries(PARTICIPANTS)) {
-    if (aliases.some((alias) => alias.toLowerCase() === clean)) {
-      return name;
-    }
-  }
-
-  return null;
+import {useMemo,useState} from "react";
+import {Cover,useClubData,ratingRows} from "./ClubHome";
+const users=["Scott","Matt","Dave","John"];
+const names={scott:"Scott",scottcee01:"Scott",matt:"Matt",mattdhodges:"Matt",matthodges:"Matt",dave:"Dave",davews1621:"Dave",john:"John",jfield1968:"John"};
+const person=v=>names[String(v||"").trim().toLowerCase().split("@")[0]]||"";
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const fmt=x=>x==null?"—":x.toFixed(1);
+const day=v=>{const d=v?.toDate?.()||new Date(v||"");return Number.isFinite(+d)?new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).format(d):""};
+const nom=a=>person(a.nominatedBy||a.nominatedByEmail||a.userEmail||a.user);
+function Bars({items,max=10}){return <>{items.map(x=><div className="analytics-bar" key={x.label}><span>{x.label}</span><div className="analytics-bar-track"><div className="analytics-bar-fill" style={{width:Math.min(100,100*(x.value||0)/max)+"%"}}/></div><strong>{x.display??fmt(x.value)}</strong></div>)}</>}
+function Award({title,album,detail,rule}){return <section className="analytics-panel"><h3>{title}</h3>{album?<div className="analytics-award"><Cover album={album}/><div><strong>{album.title}</strong><p>{album.artist}</p><b>{detail}</b></div></div>:<p>No qualifying record.</p>}<p className="smallNote">{rule}</p></section>}
+export default function TasteMap(){
+const {albums,ratings,error}=useClubData();const [year,setYear]=useState("all");const [source,setSource]=useState("all");
+const years=useMemo(()=>[...new Set((albums||[]).map(a=>day(a.source==="1001_albums"?a.generatedDate:a.nominationDate).slice(0,4)).filter(Boolean))].sort().reverse(),[albums]);
+const data=useMemo(()=>{
+if(!albums||!ratings)return null;
+const selected=albums.filter(a=>(source==="all"||(source==="archive")===(a.source==="1001_albums"))&&(year==="all"||day(a.source==="1001_albums"?a.generatedDate:a.nominationDate).startsWith(year)));
+const unique=new Map();ratingRows(selected,ratings).filter(r=>users.includes(r.who)).forEach(r=>{const k=r.albumId+"|"+r.who;const old=unique.get(k);if(!old||+(r.updatedAt?.toDate?.()||r.createdAt?.toDate?.()||0)>=+(old.updatedAt?.toDate?.()||old.createdAt?.toDate?.()||0))unique.set(k,r)});
+const rows=[...unique.values()],groups=new Map();rows.forEach(r=>{if(!groups.has(r.albumId))groups.set(r.albumId,[]);groups.get(r.albumId).push(r)});
+const records=selected.filter(a=>groups.has(a.id)).map(a=>{const rs=groups.get(a.id),scores=rs.map(r=>r.score),avg=mean(scores);return {...a,rs,avg,count:rs.length,spread:Math.max(...scores)-Math.min(...scores),min:Math.min(...scores),others:mean(rs.filter(r=>r.who!==nom(a)).map(r=>r.score))}});
+const eligible=records.filter(a=>a.count>=3);
+const critics=users.map(label=>{const rs=rows.filter(r=>r.who===label);return {label,value:mean(rs.map(r=>r.score)),count:rs.length}}).filter(x=>x.count>=5).sort((a,b)=>b.value-a.value);
+const nominators=users.map(label=>{const rs=records.filter(a=>a.source!=="1001_albums"&&nom(a)===label&&a.rs.filter(r=>r.who!==label).length>=2);return {label,value:mean(rs.map(a=>a.others)),count:rs.length}}).filter(x=>x.count>=3).sort((a,b)=>b.value-a.value);
+const months={};rows.forEach(r=>{const k=day(r.album.source==="1001_albums"?r.album.generatedDate:r.album.nominationDate).slice(0,7);if(k)(months[k]??=[]).push(r.score)});
+const trends=Object.keys(months).sort().slice(-24).map(label=>({label,value:mean(months[label]),count:months[label].length}));
+const surprises=eligible.filter(a=>a.source!=="1001_albums"&&nom(a)&&a.rs.some(r=>r.who===nom(a))).map(a=>({...a,gap:a.others-a.rs.find(r=>r.who===nom(a)).score})).sort((a,b)=>b.gap-a.gap);
+return {rows,records,eligible,critics,nominators,trends,surprise:surprises.find(a=>a.gap>0),divisive:[...eligible].filter(a=>a.spread>0).sort((a,b)=>b.spread-a.spread||b.count-a.count)[0],gem:[...eligible].filter(a=>a.avg>=8&&a.count===3).sort((a,b)=>b.avg-a.avg)[0],classics:eligible.filter(a=>a.count===4&&a.min>=9).sort((a,b)=>b.avg-a.avg),dist:Array.from({length:11},(_,i)=>({label:String(i),value:rows.filter(r=>Math.round(r.score)===i).length,display:rows.filter(r=>Math.round(r.score)===i).length}))};
+},[albums,ratings,year,source]);
+if(error)return <p role="alert">{error}</p>;if(!data)return <p>Loading analytics…</p>;
+const {rows,records,eligible,critics,nominators,trends,surprise,divisive,gem,classics,dist}=data;
+return <section className="club-home"><div className="club-kicker">THE CLUB IN NUMBERS</div><h2>Club Analytics</h2><div className="club-actions"><label>Album year <select value={year} onChange={e=>setYear(e.target.value)}><option value="all">All time</option>{years.map(y=><option key={y}>{y}</option>)}</select></label><label>Collection <select value={source} onChange={e=>setSource(e.target.value)}><option value="all">All records</option><option value="club">Club nominations</option><option value="archive">1001 archive</option></select></label></div>
+<div className="club-stats"><div><b>{records.length}</b>Rated albums</div><div><b>{rows.length}</b>Member ratings</div><div><b>{fmt(mean(rows.map(r=>r.score)))}</b>Mean /10</div><div><b>{classics.length}</b>Unanimous classics</div></div>
+<div className="analytics-grid"><section className="analytics-panel"><h3>Most generous critic</h3><h2>{critics[0]?.label||"—"}</h2><b>{fmt(critics[0]?.value)}/10</b><p className="smallNote">Highest mean · minimum 5 ratings</p></section><section className="analytics-panel"><h3>Harshest critic</h3><h2>{critics[critics.length-1]?.label||"—"}</h2><b>{fmt(critics[critics.length-1]?.value)}/10</b><p className="smallNote">Lowest mean · minimum 5 ratings</p></section><section className="analytics-panel"><h3>Best nominator</h3><h2>{nominators[0]?.label||"—"}</h2><b>{fmt(nominators[0]?.value)}/10</b><p className="smallNote">Mean of album averages from other members; 3 albums minimum, 2 peer ratings each.</p></section>
+<Award title="Most divisive album" album={divisive} detail={divisive?fmt(divisive.spread)+" point rating gap":""} rule="Largest highest-to-lowest score gap; at least 3 members."/><Award title="Hidden gem" album={gem} detail={gem?fmt(gem.avg)+"/10 · 3 ratings":""} rule="Highest average of at least 8/10 with exactly 3 of 4 members rating."/><Award title="Biggest positive surprise" album={surprise} detail={surprise?"+"+fmt(surprise.gap)+" points":""} rule="Peers' mean exceeds nominator's own rating by the largest margin; not a prediction."/>
+<section className="analytics-panel"><h3>Critic averages</h3><Bars items={critics}/></section><section className="analytics-panel"><h3>Nominator leaderboard</h3><Bars items={nominators}/></section><section className="analytics-panel"><h3>Rating distribution</h3><Bars items={dist} max={Math.max(1,...dist.map(x=>x.value))}/><p className="smallNote">Scores rounded to nearest integer.</p></section><section className="analytics-panel"><h3>Monthly rating trends</h3><Bars items={trends}/><p className="smallNote">Mean score by album nomination/archive month, latest 24 populated months.</p></section></div>
+<h3>Unanimous classics</h3><p className="smallNote">All four members rated 9/10 or above.</p><div className="club-grid">{classics.slice(0,12).map(a=><div className="club-record" key={a.id}><Cover album={a}/><strong>{a.title}</strong><span>{a.artist}</span><b>{fmt(a.avg)}/10</b></div>)}</div>
+<section className="analytics-panel" style={{overflowX:"auto"}}><h3>Taste Map</h3><table style={{width:"100%",minWidth:460,borderSpacing:4}}><thead><tr><th>Rater / nominator</th>{users.map(n=><th key={n}>{n}</th>)}</tr></thead><tbody>{users.map(u=><tr key={u}><th>{u}</th>{users.map(n=>{const rs=rows.filter(r=>r.who===u&&nom(r.album)===n),v=mean(rs.map(r=>r.score));return <td key={n} style={{textAlign:"center",padding:10,background:v==null?"#303b34":"hsl("+v*12+",35%,30%)",color:"white"}}>{fmt(v)}<br/><small>{rs.length} ratings</small></td>})}</tr>)}</tbody></table></section>
+<p className="smallNote">Archive ratings converted from /5 to /10. One score per known member per album. {eligible.length} albums have at least three ratings. Filters use album dates, not rating submission dates.</p></section>
 }
-
-export default function TasteMap() {
-  const [matrix, setMatrix] = useState({});
-
-  useEffect(() => {
-    let albums = [];
-    let ratings = [];
-
-    const buildMatrix = (currentAlbums, currentRatings) => {
-      if (!currentAlbums.length || !currentRatings.length) return;
-
-      const albumMap = {};
-
-      currentAlbums.forEach((album) => {
-        albumMap[album.id] = album;
-      });
-
-      const temp = {};
-
-      USERS.forEach((rater) => {
-        temp[rater] = {};
-        USERS.forEach((nominator) => {
-          temp[rater][nominator] = [];
-        });
-      });
-
-      currentRatings.forEach((ratingDoc) => {
-        const album = albumMap[ratingDoc.albumId];
-        if (!album) return;
-
-        const rater = normaliseIdentity(
-          ratingDoc.user ||
-            ratingDoc.userName ||
-            ratingDoc.ratedBy ||
-            ratingDoc.userEmail
-        );
-
-        const nominator = normaliseIdentity(
-          album.nominatedBy ||
-            album.nominatedByEmail ||
-            album.userEmail ||
-            album.user
-        );
-
-        if (!rater || !nominator) return;
-        if (!temp[rater] || !temp[rater][nominator]) return;
-
-        const rawValue = Number(ratingDoc.rating ?? ratingDoc.score);
-        if (Number.isNaN(rawValue)) return;
-
-        const normalisedValue =
-          album.source === "1001_albums" ? rawValue * 2 : rawValue;
-
-        temp[rater][nominator].push(normalisedValue);
-      });
-
-      const result = {};
-
-      USERS.forEach((rater) => {
-        result[rater] = {};
-
-        USERS.forEach((nominator) => {
-          const scores = temp[rater][nominator];
-
-          if (!scores.length) {
-            result[rater][nominator] = {
-              average: null,
-              count: 0,
-            };
-          } else {
-            const average =
-              scores.reduce((sum, value) => sum + value, 0) / scores.length;
-
-            result[rater][nominator] = {
-              average,
-              count: scores.length,
-            };
-          }
-        });
-      });
-
-      setMatrix(result);
-    };
-
-    const unsubAlbums = onSnapshot(collection(db, "albums"), (snapshot) => {
-      albums = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-      buildMatrix(albums, ratings);
-    });
-
-    const unsubRatings = onSnapshot(collection(db, "ratings"), (snapshot) => {
-      ratings = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-      buildMatrix(albums, ratings);
-    });
-
-    return () => {
-      unsubAlbums();
-      unsubRatings();
-    };
-  }, []);
-
-  const getColor = (average) => {
-    if (average === null || average === undefined) return "#303b34";
-
-    const capped = Math.max(0, Math.min(10, average));
-
-    const red = Math.round(125 - (capped / 10) * 75);
-    const green = Math.round(53 + (capped / 10) * 67);
-    const blue = 62;
-
-    return `rgb(${red}, ${green}, ${blue})`;
-  };
-
-  return (
-    <div style={{ marginTop: 14 }}>
-      <div className="card">
-        <h2 style={{ marginTop: 0 }}>🎨 Taste Map</h2>
-        <p className="smallNote" style={{ marginBottom: 0 }}>
-          Average rating given by each person to each nominator. 
-        </p>
-      </div>
-
-      <div className="card" style={{ marginTop: 12, overflowX: "auto" }}>
-        <table
-          style={{
-            borderCollapse: "collapse",
-            width: "100%",
-            minWidth: 520,
-          }}
-        >
-          <thead>
-            <tr>
-              <th style={thStyle}>Rater ↓ / Nominator →</th>
-              {USERS.map((user) => (
-                <th key={user} style={thStyle}>
-                  {user}
-                </th>
-              ))}
-            </tr>
-          </thead>
-
-          <tbody>
-            {USERS.map((rater) => (
-              <tr key={rater}>
-                <td style={rowHeaderStyle}>
-                  <strong>{rater}</strong>
-                </td>
-
-                {USERS.map((nominator) => {
-                  const cell = matrix?.[rater]?.[nominator];
-                  const average = cell?.average ?? null;
-                  const count = cell?.count ?? 0;
-
-                  const tooltip =
-                    average === null
-                      ? `${rater} has not rated any of ${nominator}'s nominations yet.`
-                      : `${rater} gives ${nominator}'s nominations an average of ${average.toFixed(
-                          1
-                        )}/10 across ${count} rating${
-                          count === 1 ? "" : "s"
-                        }.`;
-
-                  return (
-                    <td
-                      key={nominator}
-                      title={tooltip}
-                      style={{
-                        ...cellStyle,
-                        background: getColor(average),
-                      }}
-                    >
-                      {average === null ? (
-                        <span style={{ color: "#d3ddd2" }}>—</span>
-                      ) : (
-                        <>
-                          <strong>{average.toFixed(1)}</strong>
-                          <span
-                            style={{
-                              display: "block",
-                              fontSize: 11,
-                              fontWeight: 500,
-                              marginTop: 2,
-                            }}
-                          >
-                            {count} rating{count === 1 ? "" : "s"}
-                          </span>
-                        </>
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        <p className="smallNote" style={{ marginTop: 12, marginBottom: 0 }}>
-          Tip: hover over a cell to see the full rater/nominator summary.
-        </p>
-      </div>
-    </div>
-  );
-}
-
-const thStyle = {
-  padding: "10px 8px",
-  textAlign: "center",
-  borderBottom: "1px solid var(--border)",
-  fontSize: 13,
-};
-
-const rowHeaderStyle = {
-  padding: "10px 8px",
-  textAlign: "left",
-  borderBottom: "1px solid var(--border)",
-  fontSize: 13,
-  whiteSpace: "nowrap",
-};
-
-const cellStyle = {
-  padding: "12px 8px",
-  textAlign: "center",
-  borderBottom: "1px solid var(--border)",
-  fontWeight: 600,
-  color: "#ffffff",
-  borderRadius: 6,
-  cursor: "help",
-};
