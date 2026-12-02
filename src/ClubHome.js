@@ -17,7 +17,7 @@ export function Cover({album}) {
 }
 export function useClubData(){
   const [albums,setAlbums]=useState(null),[ratings,setRatings]=useState(null),[error,setError]=useState("");
-  useEffect(()=>{const fail=e=>setError(e.message);const a=onSnapshot(collection(db,"albums"),s=>setAlbums(s.docs.map(d=>({...d.data(),id:d.id}))),fail);const r=onSnapshot(collection(db,"ratings"),s=>setRatings(s.docs.map(d=>({...d.data(),id:d.id}))),fail);return()=>{a();r()};},[]);
+  useEffect(()=>{const fail=e=>setError(e.message);const a=onSnapshot(collection(db,"albums"),s=>setAlbums(s.docs.map(d=>{const a=d.data();return {...a,id:d.id,title:a.title||a.album||"Untitled album"};})),fail);const r=onSnapshot(collection(db,"ratings"),s=>setRatings(s.docs.map(d=>({...d.data(),id:d.id}))),fail);return()=>{a();r()};},[]);
   return {albums,ratings,error};
 }
 export function ratingRows(albums,ratings){
