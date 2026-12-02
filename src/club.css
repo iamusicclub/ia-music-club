@@ -30,3 +30,25 @@ html,body,#root{background:#141615!important;color:#eeeae0!important}
 .club-shell .club-spoon{margin-top:30px;padding-top:22px;border-top:1px solid #829483}
 .club-shell .club-spoon .club-hero{grid-template-columns:minmax(0,180px) minmax(0,1fr);background:#352d24;border-color:#927b59}
 @media(max-width:600px){.club-shell .club-spoon .club-hero{grid-template-columns:1fr}}
+
+/* Dedicated navigation row, independent of masthead width. */
+.club-shell .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.club-shell .topbar .authRow{margin:0;display:flex;align-items:center;gap:8px}
+.club-shell .club-navigation{background:#263b30;border:1px solid #405b49;border-top:0;padding:12px 16px;margin-bottom:16px}
+.club-shell .club-navigation .club-nav{display:flex;flex-wrap:nowrap;gap:8px;width:100%}
+.club-shell .club-navigation .club-nav button{flex:1 1 auto;white-space:nowrap;min-height:44px;padding:9px 10px;font-size:14px}
+.club-shell .club-navigation .club-nav button:hover{background:#345442}
+.club-shell .club-navigation .club-nav button[aria-current=page]{background:#e5dfcb;color:#24241f}
+.club-shell .club-mobile-nav{display:none}
+@media(max-width:900px){
+.club-shell .club-navigation .club-nav{display:none}
+.club-shell .club-mobile-nav{display:flex;flex-direction:column;gap:6px}
+.club-shell .club-mobile-nav label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#c2cfc3}
+.club-shell .club-mobile-nav select{width:100%;min-height:44px;font-size:16px;padding:10px 12px;border-radius:5px}
+}
+@media(max-width:600px){
+.club-shell .topbar{justify-content:space-between;padding:14px}
+.club-shell .topbar .brand{flex:1 1 100%;text-align:left}
+.club-shell .topbar .authRow{margin-left:0}
+.club-shell .club-navigation{padding:10px 14px}
+}
