@@ -32,15 +32,43 @@ if(artist&&title)items.push({id:"wiki-"+artist+"-"+title,artist,title});
 }}
 return items;
 }
+
+const editorialUrl="https://pitchfork.com/news/new-album-releases/";
+const verified={"2026-12-04":[["King Gizzard & the Lizard Wizard","Entropy"],["Jonny Greenwood and Dudu Tassa","Jalsa"],["Morphine","Cocoon"],["serpentwithfeet","Sentinel"],["Slayyyter","Wor$t Man in America"],["Don Toliver","Nitrous"],["2 Chainz and Statik Selektah","Playaz Only Live Once"]]};
+function editorialRows(html,date){
+const d=new Date(date+"T12:00:00Z"),target=d.toLocaleString("en-US",{month:"long",timeZone:"UTC"})+" "+d.getUTCDate();
+const headings=[...html.matchAll(/<h([234])\b[^>]*>([\s\S]*?)<\/h\1>/gi)];
+const items=[];
+for(let i=0;i<headings.length;i++){
+const h=headings[i],label=plain(h[2]);
+if(label!==target)continue;
+// The calendar is chronological; infer year from the next occurrence relative to today.
+const now=new Date(),candidate=new Date(Date.UTC(now.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));
+if(candidate<new Date(+now-1000*60*60*24*45))candidate.setUTCFullYear(candidate.getUTCFullYear()+1);
+if(candidate.toISOString().slice(0,10)!==date)continue;
+const block=html.slice(h.index+h[0].length,headings[i+1]?.index??html.length);
+for(const m of block.matchAll(/<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)){
+const line=plain(m[2]),match=line.match(/^(.+?):\s*(.+?)\s*\[[^\]]+\]\s*$/);
+if(match)items.push({id:"editorial-"+match[1]+"-"+match[2],artist:match[1],title:match[2]});
+}}
+return items;
+}
+async function editorial(date){
+const r=await fetch(editorialUrl,{headers:{"User-Agent":headers["User-Agent"],Accept:"text/html"},signal:AbortSignal.timeout(6500)});
+if(!r.ok)throw Error("Editorial HTTP "+r.status);
+return editorialRows(await r.text(),date);
+}
+function snapshot(date){return (verified[date]||[]).map(([artist,title])=>({id:"verified-"+artist+"-"+title,artist,title}));}
+
 module.exports=async function(req,res){
 if(req.method!=="GET")return res.status(405).json({error:"Method not allowed"});
 const date=req.query.date;
 if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date)||new Date(date+"T12:00:00Z").getUTCDay()!==5)return res.status(400).json({error:"Friday date required"});
-const sources=await Promise.allSettled([musicbrainz(date),wikipedia(date)]);
-sources.forEach((s,i)=>{if(s.status==="rejected")console.error(i===0?"MusicBrainz":"Wikipedia",s.reason?.message);});
-if(sources.every(s=>s.status==="rejected"))return res.status(502).json({error:"Both release catalogues unavailable"});
+const sources=await Promise.allSettled([editorial(date),musicbrainz(date),wikipedia(date)]);
+sources.forEach((s,i)=>{if(s.status==="rejected")console.error(["Pitchfork","MusicBrainz","Wikipedia"][i],s.reason?.message);});
+if(!snapshot(date).length&&sources.every(s=>s.status==="rejected"))return res.status(502).json({error:"Both release catalogues unavailable"});
 const seen=new Set(),items=[];
-for(const s of sources){if(s.status!=="fulfilled")continue;for(const a of s.value){if(!a.artist||!a.title)continue;const k=(a.artist+"|"+a.title).toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");if(seen.has(k))continue;seen.add(k);items.push(a);}}
+for(const s of [...sources,{status:"fulfilled",value:snapshot(date)}]){if(s.status!=="fulfilled")continue;for(const a of s.value){if(!a.artist||!a.title)continue;const k=(a.artist+"|"+a.title).toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");if(seen.has(k))continue;seen.add(k);items.push(a);}}
 res.setHeader("Cache-Control",items.length?"public, s-maxage=3600, stale-while-revalidate=86400":"public, s-maxage=120");
 return res.status(200).json({items:items.slice(0,60),sources:sources.flatMap((s,i)=>s.status==="fulfilled"?[i===0?"MusicBrainz":"Wikipedia"]:[])});
 };
