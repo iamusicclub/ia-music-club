@@ -6,7 +6,7 @@ import { fetchCoverUrl } from "./musicApi";
 const names = {scott:"Scott",matt:"Matt",dave:"Dave",john:"John","scottcee01":"Scott","mattdhodges":"Matt","matthodges":"Matt","davews1621":"Dave","jfield1968":"John"};
 const person = v => names[String(v || "").trim().toLowerCase().split("@")[0]] || "";
 const date = v => v?.toDate?.() || (typeof v === "string" ? new Date(v) : null);
-const key = v => { const d=date(v); return d && !isNaN(d) ? new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).format(d) : ""; };
+const key = v => { const d=date(v); return d && !isNaN(d) ? new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).format(d) : ""; };
 const average = a => a.length ? a.reduce((s,v)=>s+v,0)/a.length : null;
 const fmt = n => n == null ? "—" : n.toFixed(1);
 const spotify = a => "https://open.spotify.com/search/"+encodeURIComponent(a.artist+" "+a.title);
@@ -43,7 +43,7 @@ export function ClubHome({user,todayKey,schedule,onNavigate,children}){
       <h2>{featured?.title||"A new record awaits"}</h2><p className="club-artist">{featured?.artist}</p>
       {featured&&<p>Nominated by {person(featured.nominatedBy)||"Club member"}</p>}
       <p>{schedule?.type==="NEW_MUSIC_FRIDAY"||schedule?.userEmail==="New Music Friday 🎧"?"New Music Friday":schedule? "Today's nominator: "+(person(schedule.userEmail)||schedule.userEmail):"No nomination scheduled today"}</p>
-      <div className="club-actions">{featured&&<a href={spotify(featured)} target="_blank" rel="noreferrer">Find on Spotify ↗</a>}<button onClick={()=>document.getElementById("club-nominate")?.scrollIntoView({behavior:"smooth"})}>Nominate</button><button onClick={()=>onNavigate("library")}>Rate / browse records</button></div></div>
+      <div className="club-actions">{featured&&<a href={spotify(featured)} target="_blank" rel="noreferrer">Find on Spotify ↗</a>}<button onClick={()=>document.getElementById("club-nominate")?.scrollIntoView({behavior:"smooth"})}>Nominate</button><button onClick={()=>onNavigate("library")}>Rate / browse records</button></div>{schedule?.links?.length>0&&<div className="club-actions">{schedule.links.map((url,i)=><a key={url} href={url} target="_blank" rel="noreferrer">{i===0?"Release calendar":"This week’s releases"} ↗</a>)}</div>}</div>
     </section>
     <div className="club-stats"><button onClick={()=>onNavigate("library")}><b>{pending}</b>Still to rate</button><div><b>{fmt(average(rows.filter(r=>featured&&r.albumId===featured.id).map(r=>r.score)))}</b>Featured album average</div><button onClick={()=>onNavigate("wrapped")}><b>2026 ↗</b>Your year in records</button></div>
     <h2>Recently nominated</h2><div className="club-grid">{recent.slice(0,6).map(a=><button className="club-record" key={a.id} onClick={()=>onNavigate("library")}><Cover album={a}/><strong>{a.title}</strong><span>{a.artist}</span><span>{fmt(average(rows.filter(r=>r.albumId===a.id).map(r=>r.score)))}/10</span></button>)}</div>
@@ -59,7 +59,7 @@ export function ClubWrapped({user}){
   const rows=ratingRows(albums,ratings).filter(r=>ids.has(r.albumId));
   const selected=rows.filter(r=>member==="me"?mine(r,user):member==="club"||r.who===member);
   const groups=new Map();selected.forEach(r=>{if(!groups.has(r.albumId))groups.set(r.albumId,[]);groups.get(r.albumId).push(r.score);});
-  const top=yearAlbums.filter(a=>groups.has(a.id)).map(a=>({...a,avg:average(groups.get(a.id)),count:groups.get(a.id).length})).filter(a=>member!=="club"||a.count>=3).sort((a,b)=>b.avg-a.avg||b.count-a.count||a.title.localeCompare(b.title));
+  const top=yearAlbums.filter(a=>groups.has(a.id)).map(a=>({...a,avg:average(groups.get(a.id)),count:groups.get(a.id).length})).filter(a=>member!=="club"||a.count>=3).sort((a,b)=>b.avg-a.avg||b.count-a.count||String(a.title||"").localeCompare(String(b.title||"")));
   const nominated=yearAlbums.filter(a=>a.source!=="1001_albums"&&(member==="club"||person(a.nominatedBy)===(member==="me"?person(user.email):member)));
   const myScores=new Map(selected.map(r=>[r.albumId,r.score]));
   const matches=["Scott","Matt","Dave","John"].filter(n=>n!==(member==="me"?person(user.email):member)).map(n=>{const common=rows.filter(r=>r.who===n&&myScores.has(r.albumId));return {n,count:common.length,agreement:average(common.map(r=>100-10*Math.abs(r.score-myScores.get(r.albumId))))};}).filter(x=>x.count>=5).sort((a,b)=>b.agreement-a.agreement);
