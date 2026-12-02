@@ -1,3 +1,4 @@
+import { fetchCoverUrl } from "./musicApi";
 import { useEffect, useMemo, useState } from "react";
 import { db } from "./firebase";
 import { collection, onSnapshot } from "firebase/firestore";
@@ -82,28 +83,6 @@ const iamcAlbumsOfTheYear = [
     note: "Joint winner",
   },
 ];
-
-async function fetchCoverUrl(artist, album) {
-  const apiKey = "b6ad7c38684dcfba8acbb9b4bb345e86";
-  const url = `https://ws.audioscrobbler.com/2.0/?method=album.getinfo&api_key=${apiKey}&artist=${encodeURIComponent(
-    artist
-  )}&album=${encodeURIComponent(album)}&format=json`;
-
-  try {
-    const response = await fetch(url);
-    const data = await response.json();
-
-    const image =
-      data?.album?.image?.find((img) => img.size === "extralarge") ||
-      data?.album?.image?.find((img) => img.size === "large") ||
-      data?.album?.image?.find((img) => img.size === "medium");
-
-    return image?.["#text"] || "";
-  } catch (error) {
-    console.error("Failed to fetch album art", error);
-    return "";
-  }
-}
 
 function addYears(date, years) {
   const copy = new Date(date);
@@ -325,11 +304,13 @@ export default function HallOfFame() {
     const dynamicItems = websiteSeasonWinners.map((season) => season.winner);
     const allItems = [...staticItems, ...dynamicItems];
 
+    let cancelled = false;
     const loadCovers = async () => {
       for (const item of allItems) {
+        if (cancelled) return;
         const key = `${item.artist}__${item.album}`;
 
-        if (coverUrls[key]) continue;
+        if (coverUrls[key] !== undefined) continue;
 
         if (item.coverUrl) {
           setCoverUrls((prev) => ({
@@ -340,19 +321,16 @@ export default function HallOfFame() {
         }
 
         const fetched = await fetchCoverUrl(item.artist, item.album);
+        if (cancelled) return;
 
-        if (fetched) {
-          setCoverUrls((prev) => ({
-            ...prev,
-            [key]: fetched,
-          }));
-        }
+        setCoverUrls((prev) => ({ ...prev, [key]: fetched || "" }));
       }
     };
 
     if (allItems.length > 0) {
       loadCovers();
     }
+    return () => { cancelled = true; };
   }, [websiteSeasonWinners, coverUrls]);
 
   const getCover = (item) => {
