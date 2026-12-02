@@ -135,7 +135,7 @@ function WinnerCard({ item, coverUrl, badge }) {
         border: "1px solid var(--border)",
         borderRadius: 14,
         padding: 12,
-        background: "#fff",
+        background: "var(--club-inset)",
         display: "flex",
         gap: 12,
         alignItems: "flex-start",
@@ -147,8 +147,8 @@ function WinnerCard({ item, coverUrl, badge }) {
           height: 76,
           borderRadius: 10,
           overflow: "hidden",
-          background: "#f3f4f6",
-          border: "1px solid #e5e7eb",
+          background: "var(--club-accent)",
+          border: "1px solid var(--border)",
           flexShrink: 0,
           display: "flex",
           alignItems: "center",
@@ -169,7 +169,7 @@ function WinnerCard({ item, coverUrl, badge }) {
           <span
             style={{
               fontSize: 11,
-              color: "#6b7280",
+              color: "var(--club-muted)",
               textAlign: "center",
               padding: 6,
             }}
@@ -408,7 +408,7 @@ export default function HallOfFame() {
               border: "1px solid var(--border)",
               borderRadius: 12,
               padding: 12,
-              background: "#fff",
+              background: "var(--club-inset)",
               marginTop: 12,
             }}
           >
