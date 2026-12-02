@@ -1,3 +1,4 @@
+import { fetchCoverUrl } from "./musicApi";
 import { useEffect, useMemo, useState } from "react";
 import { db } from "./firebase";
 import { collection, onSnapshot } from "firebase/firestore";
@@ -47,29 +48,6 @@ function getAlbumDate(album) {
 
   // Normal website nomination
   return album.nominationDate?.toDate?.() || null;
-}
-
-async function fetchCoverUrl(artist, album) {
-  const apiKey = "b6ad7c38684dcfba8acbb9b4bb345e86";
-
-  const url = `https://ws.audioscrobbler.com/2.0/?method=album.getinfo&api_key=${apiKey}&artist=${encodeURIComponent(
-    artist
-  )}&album=${encodeURIComponent(album)}&format=json`;
-
-  try {
-    const response = await fetch(url);
-    const data = await response.json();
-
-    const image =
-      data?.album?.image?.find((img) => img.size === "extralarge") ||
-      data?.album?.image?.find((img) => img.size === "large") ||
-      data?.album?.image?.find((img) => img.size === "medium");
-
-    return image?.["#text"] || "";
-  } catch (error) {
-    console.error("Failed to fetch album art:", error);
-    return "";
-  }
 }
 
 export default function OnThisDay() {
@@ -183,10 +161,12 @@ export default function OnThisDay() {
   ]);
 
   // Use stored website artwork where available.
-  // For imported 1001 albums, fetch it live from Last.fm.
+  // For imported 1001 albums, fetch it from the shared artwork service.
   useEffect(() => {
+    let cancelled = false;
     const loadCovers = async () => {
       for (const item of matchingAlbums) {
+        if (cancelled) return;
         const album = item.album;
 
         if (coverUrls[album.id] !== undefined) {
@@ -220,6 +200,7 @@ export default function OnThisDay() {
           artist,
           albumTitle
         );
+        if (cancelled) return;
 
         setCoverUrls((prev) => ({
           ...prev,
@@ -231,6 +212,7 @@ export default function OnThisDay() {
     if (matchingAlbums.length > 0) {
       loadCovers();
     }
+    return () => { cancelled = true; };
   }, [matchingAlbums, coverUrls]);
 
   return (

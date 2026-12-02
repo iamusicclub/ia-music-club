@@ -1,3 +1,4 @@
+import { fetchCoverUrl } from "./musicApi";
 import { useEffect, useState } from "react";
 import {
   collection,
@@ -66,23 +67,6 @@ async function findDuplicateAlbum(inputTitle, inputArtist) {
   });
 
   return duplicate;
-}
-
-async function fetchCoverUrl(artist, album) {
-  const apiKey = "b6ad7c38684dcfba8acbb9b4bb345e86";
-  const url = `https://ws.audioscrobbler.com/2.0/?method=album.getinfo&api_key=${apiKey}&artist=${encodeURIComponent(
-    artist
-  )}&album=${encodeURIComponent(album)}&format=json`;
-
-  try {
-    const response = await fetch(url);
-    const data = await response.json();
-    const image = data?.album?.image?.find((img) => img.size === "extralarge");
-    return image?.["#text"] || "";
-  } catch (error) {
-    console.error("Failed to fetch album art", error);
-    return "";
-  }
 }
 
 export default function NominateAlbum() {
