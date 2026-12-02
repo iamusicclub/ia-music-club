@@ -61,8 +61,6 @@ export function ClubWrapped({user}){
   const groups=new Map();selected.forEach(r=>{if(!groups.has(r.albumId))groups.set(r.albumId,[]);groups.get(r.albumId).push(r.score);});
   const top=yearAlbums.filter(a=>groups.has(a.id)).map(a=>({...a,avg:average(groups.get(a.id)),count:groups.get(a.id).length})).filter(a=>member!=="club"||a.count>=3).sort((a,b)=>b.avg-a.avg||b.count-a.count||String(a.title||"").localeCompare(String(b.title||"")));
   const nominated=yearAlbums.filter(a=>a.source!=="1001_albums"&&(member==="club"||person(a.nominatedBy)===(member==="me"?person(user.email):member)));
-  const myScores=new Map(selected.map(r=>[r.albumId,r.score]));
-  const matches=["Scott","Matt","Dave","John"].filter(n=>n!==(member==="me"?person(user.email):member)).map(n=>{const common=rows.filter(r=>r.who===n&&myScores.has(r.albumId));return {n,count:common.length,agreement:average(common.map(r=>100-10*Math.abs(r.score-myScores.get(r.albumId))))};}).filter(x=>x.count>=5).sort((a,b)=>b.agreement-a.agreement);
   return <section className="club-wrapped"><div className="club-kicker">IA MUSIC CLUB PRESENTS · YEAR TO DATE</div><h2>2026<br/>Wrapped.</h2><label>Listening review <select value={member} onChange={e=>setMember(e.target.value)}><option value="me">My year</option><option value="club">Whole club</option>{["Scott","Matt","Dave","John"].map(n=><option key={n}>{n}</option>)}</select></label>
     <p>Albums nominated or generated in 2026, using ratings recorded to date. Archive scores are converted to /10.</p>
     <div className="club-stats"><div><b>{groups.size}</b>Albums rated</div><div><b>{fmt(average(selected.map(r=>r.score)))}</b>Average rating /10</div><div><b>{nominated.length}</b>Nominations</div><div><b>{selected.filter(r=>r.score===10).length}</b>Perfect scores</div></div>
@@ -70,6 +68,5 @@ export function ClubWrapped({user}){
     {!top.length&&<p>No qualifying ratings yet.</p>}
     {top[0]&&<div className="club-hero"><Cover album={top[0]}/><div><div className="club-kicker">TOP RECORD</div><h3>{top[0].title}</h3><p>{top[0].artist}</p><b>{fmt(top[0].avg)}/10</b></div></div>}
     <div className="club-grid">{top.slice(1,7).map(a=><div className="club-record" key={a.id}><Cover album={a}/><strong>{a.title}</strong><span>{a.artist}</span><span>{fmt(a.avg)}/10</span></div>)}</div>
-    {member!=="club"&&<><h3>Closest musical match</h3>{matches.length?<><h3>{matches[0].n} · {Math.round(matches[0].agreement)}%</h3><p>{matches[0].count} shared albums. Agreement = 100% minus mean absolute rating difference × 10.</p></>:<p>At least five shared rated albums are needed.</p>}</>}
   </section>;
 }
