@@ -839,7 +839,7 @@ export default function AlbumListNew() {
                       <span
                         style={{
                           fontSize: 12,
-                          color: "#6b7280",
+                          color: "var(--club-muted)",
                         }}
                       >
                         No image
@@ -854,7 +854,7 @@ export default function AlbumListNew() {
                       <span
                         style={{
                           fontWeight: 500,
-                          color: "#6b7280",
+                          color: "var(--club-muted)",
                         }}
                       >
                         — {album.artist}

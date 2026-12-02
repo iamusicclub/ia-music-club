@@ -112,7 +112,7 @@ export default function NewMusicRecommends() {
       </form>
 
       {error ? (
-        <div style={{ marginTop: 12, color: "#b91c1c", fontWeight: 700 }}>
+        <div style={{ marginTop: 12, color: "#ffb4b4", fontWeight: 700 }}>
           {error}
         </div>
       ) : null}
@@ -133,7 +133,7 @@ export default function NewMusicRecommends() {
                   border: "1px solid var(--border)",
                   borderRadius: 12,
                   padding: 12,
-                  background: "#fff",
+                  background: "var(--club-inset)",
                 }}
               >
                 <div style={{ fontWeight: 800, marginBottom: 6 }}>{it.text}</div>

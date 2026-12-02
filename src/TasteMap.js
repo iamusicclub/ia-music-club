@@ -125,13 +125,13 @@ export default function TasteMap() {
   }, []);
 
   const getColor = (average) => {
-    if (average === null || average === undefined) return "#f3f4f6";
+    if (average === null || average === undefined) return "#303b34";
 
     const capped = Math.max(0, Math.min(10, average));
 
-    const red = Math.round(255 - (capped / 10) * 120);
-    const green = Math.round(120 + (capped / 10) * 120);
-    const blue = 140;
+    const red = Math.round(125 - (capped / 10) * 75);
+    const green = Math.round(53 + (capped / 10) * 67);
+    const blue = 62;
 
     return `rgb(${red}, ${green}, ${blue})`;
   };
@@ -195,7 +195,7 @@ export default function TasteMap() {
                       }}
                     >
                       {average === null ? (
-                        <span style={{ color: "#6b7280" }}>—</span>
+                        <span style={{ color: "#d3ddd2" }}>—</span>
                       ) : (
                         <>
                           <strong>{average.toFixed(1)}</strong>
@@ -230,14 +230,14 @@ export default function TasteMap() {
 const thStyle = {
   padding: "10px 8px",
   textAlign: "center",
-  borderBottom: "1px solid #e5e7eb",
+  borderBottom: "1px solid var(--border)",
   fontSize: 13,
 };
 
 const rowHeaderStyle = {
   padding: "10px 8px",
   textAlign: "left",
-  borderBottom: "1px solid #e5e7eb",
+  borderBottom: "1px solid var(--border)",
   fontSize: 13,
   whiteSpace: "nowrap",
 };
@@ -245,8 +245,9 @@ const rowHeaderStyle = {
 const cellStyle = {
   padding: "12px 8px",
   textAlign: "center",
-  borderBottom: "1px solid #e5e7eb",
+  borderBottom: "1px solid var(--border)",
   fontWeight: 600,
+  color: "#ffffff",
   borderRadius: 6,
   cursor: "help",
 };

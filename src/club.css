@@ -15,3 +15,18 @@ html,body,#root{background:#141615!important;color:#eeeae0!important}
 .club-shell .club-wrapped .club-hero{background:#162a22}
 .club-shell .club-wrapped .club-stats>*{border-color:#829483}
 .club-shell .club-actions a{color:#24241f}
+
+/* Shared forest-green palette for legacy and new pages. */
+.club-shell{--club-panel:#24372d;--club-inset:#202e26;--club-accent:#345442;--club-muted:#c2cfc3;--border:#465d4e;--muted:#c2cfc3;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px}
+.club-shell .topbar,.club-shell .club-home{background:#263b30!important;border:1px solid #405b49}
+.club-shell .club-home .club-hero{background:#18251e;border-color:#45604e}
+.club-shell .card,.club-shell .albumCard{background:var(--club-panel)!important;border-color:var(--border)!important;color:#f0f3ed!important}
+.club-shell .expandBtn,.club-shell .badgeFriday,.club-shell .btn,.club-shell .btn.secondary,.club-shell .pill{background:var(--club-accent)!important;color:#f2f6ef!important;border:1px solid #597662!important}
+.club-shell .expandBtn:hover,.club-shell .btn:hover{background:#41664f!important}
+.club-shell .albumTitle{font-size:16px!important;line-height:1.4;font-weight:600!important}
+.club-shell .albumSub,.club-shell .muted,.club-shell .smallNote{color:var(--club-muted)!important;line-height:1.5}
+.club-shell .albumExpanded,.club-shell .ratingItem,.club-shell .albumThumb{background:var(--club-inset)!important;border-color:var(--border)!important;color:#f0f3ed!important}
+.club-shell .trackList{color:#f0f3ed}
+.club-shell .club-spoon{margin-top:30px;padding-top:22px;border-top:1px solid #829483}
+.club-shell .club-spoon .club-hero{grid-template-columns:minmax(0,180px) minmax(0,1fr);background:#352d24;border-color:#927b59}
+@media(max-width:600px){.club-shell .club-spoon .club-hero{grid-template-columns:1fr}}
