@@ -3,7 +3,7 @@ async function get(url){const r=await fetch(url,{headers,signal:AbortSignal.time
 async function musicbrainz(date){
 const q="date:"+date+" AND primarytype:album AND status:official";
 const data=await get("https://musicbrainz.org/ws/2/release/?fmt=json&limit=100&query="+encodeURIComponent(q));
-return (data.releases||[]).filter(r=>r.date===date).map(r=>({id:r["release-group"]?.id||r.id,artist:(r["artist-credit"]||[]).map(c=>(c.name||c.artist?.name||"")+(c.joinphrase||"")).join(""),title:r["release-group"]?.title||r.title}));
+return (data.releases||[]).filter(r=>r.date===date||(r["release-events"]||[]).some(e=>e.date===date)).map(r=>({id:r["release-group"]?.id||r.id,artist:(r["artist-credit"]||[]).map(c=>(c.name||c.artist?.name||"")+(c.joinphrase||"")).join(""),title:r["release-group"]?.title||r.title}));
 }
 function plain(s){return s.replace(/<sup\b[^>]*>[\s\S]*?<\/sup>/gi,"").replace(/<[^>]+>/g," ").replace(/&(?:amp|quot|apos|nbsp|#39|#160|ndash|mdash);/g,x=>({"&amp;":"&","&quot;":'"',"&apos;":"'","&#39;":"'","&nbsp;":" ","&#160;":" ","&ndash;":"–","&mdash;":"—"}[x])).replace(/\s+/g," ").trim();}
 async function wikipedia(date){
@@ -22,7 +22,8 @@ for(const row of table[0].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)){
 const cells=[...row[1].matchAll(/<(th|td)\b([^>]*)>([\s\S]*?)<\/\1>/gi)].map(m=>({tag:m[1],attrs:m[2],text:plain(m[3])}));
 if(!cells.length)continue;
 const first=cells[0].text;
-if(/^[A-Za-z]+ \d{1,2}$/.test(first)||/^\d{1,2} [A-Za-z]+$/.test(first)){current=first.replace(/^(\d+) ([A-Za-z]+)$/,"$2 $1");cells.shift();}
+if(/^\d{1,2}$/.test(first)&&(/rowspan/i.test(cells[0].attrs)||cells.length>=5)){current=month+" "+Number(first);cells.shift();}
+else if(/^[A-Za-z]+ \d{1,2}$/.test(first)||/^\d{1,2} [A-Za-z]+$/.test(first)){current=first.replace(/^(\d+) ([A-Za-z]+)$/,"$2 $1");cells.shift();}
 else if(cells[0].tag==="th"&&/rowspan/i.test(cells[0].attrs)){current="";continue;}
 else if(cells[0].tag==="th"&&/release date/i.test(first)){current="";continue;}
 if(current!==target||cells.length<2)continue;
