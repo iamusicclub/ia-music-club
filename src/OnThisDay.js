@@ -291,9 +291,9 @@ export default function OnThisDay() {
                       height: 82,
                       borderRadius: 10,
                       overflow: "hidden",
-                      background: "#f3f4f6",
+                      background: "var(--club-accent)",
                       border:
-                        "1px solid #e5e7eb",
+                        "1px solid var(--border)",
                       flexShrink: 0,
                       display: "flex",
                       alignItems: "center",
@@ -314,7 +314,7 @@ export default function OnThisDay() {
                       <span
                         style={{
                           fontSize: 11,
-                          color: "#6b7280",
+                          color: "var(--club-muted)",
                           textAlign: "center",
                           padding: 6,
                         }}
@@ -438,9 +438,9 @@ export default function OnThisDay() {
                                 borderRadius:
                                   999,
                                 background:
-                                  "#f3f4f6",
+                                  "var(--club-accent)",
                                 border:
-                                  "1px solid #e5e7eb",
+                                  "1px solid var(--border)",
                                 fontSize: 13,
                               }}
                             >
